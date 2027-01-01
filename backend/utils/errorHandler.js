@@ -1,6 +1,6 @@
-function raiseError(err, next, { statusCode = 500 }) {
+function raiseError(err, next, options = { statusCode: 500 }) {
   if (!err.statusCode) {
-    err.statusCode = statusCode;
+    err.statusCode = options.statusCode;
   }
 
   next(err);
