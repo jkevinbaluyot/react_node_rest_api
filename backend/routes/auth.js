@@ -4,6 +4,8 @@ const { body } = require('express-validator');
 const User = require('../models/user');
 const authController = require('../controllers/auth');
 
+const isAuth = require('../middleware/is-auth');
+
 const router = express.Router();
 
 router.post('/signup', [
@@ -29,5 +31,19 @@ router.post('/signup', [
 ]);
 
 router.post('/login', authController.login);
+
+router.get('/status', isAuth, authController.getUserStatus);
+
+router.put(
+  '/status',
+  [
+    body('status')
+      .trim()
+      .isLength({ min: 3 })
+      .notEmpty()
+  ],
+  isAuth,
+  authController.putUserStatus
+);
 
 module.exports = router;

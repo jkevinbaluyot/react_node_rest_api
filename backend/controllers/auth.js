@@ -59,7 +59,43 @@ exports.login = (req, res, next) => {
         { expiresIn: '1h' }
       );
 
-      res.json(200).json({ token: token, userId: loadedUser._id.toString() });
+      res.status(200).json({ token: token, userId: loadedUser._id.toString() });
+    })
+    .catch(err => raiseError(err, next, {}));
+};
+
+exports.getUserStatus = (req, res, next) => {
+  User.findById(req.userId)
+    .then(user => {
+      if (!user) {
+        throwError('User not found', { statusCode: 404 });
+      }
+
+      res.status(200).json({ message: 'Status found', status: user.status });
+    })
+    .catch(err => raiseError(err, next, {}));
+};
+
+exports.putUserStatus = (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    throwError('Validation Failed', { statusCode: 422, data: errors.array() });
+  }
+
+  const status = req.body.status;
+  User.findById(req.userId)
+    .then(user => {
+      if (!user) {
+        throwError('User not found', { statusCode: 404 });
+      }
+      user.status = status;
+
+      return user.save();
+    })
+    .then(result => {
+      res
+        .status(200)
+        .json({ message: 'Status Updated', status: result.status });
     })
     .catch(err => raiseError(err, next, {}));
 };
